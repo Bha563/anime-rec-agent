@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vibe Match — Anime Recommendation Agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Space+Grotesk:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#e0f7ff;
+    --bg2:#e0f3ff;
+    --bg3:#e0eeff;
+    --ink:#241b3a;
+    --ink-soft:#6b6280;
+    --pink:#6a5cff;
+    --pink-deep:#e83e73;
+    --purple:#5c82ff;
+    --yellow:#ffc93c;
+    --mint:#3ddc97;
+    --card:#ffffff;
+    --line:#e3eff5;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  body{
+    background:
+  radial-gradient(circle at 8% 5%, rgba(255,201,60,0.25), transparent 38%),
+  radial-gradient(circle at 95% 10%, rgba(124,92,255,0.2), transparent 42%),
+  radial-gradient(circle at 50% 105%, rgba(61,220,151,0.15), transparent 50%),
+  url('bg2.jpg');
+background-size: cover;
+background-position: center;
+background-size: cover;
+background-position: center;
+background-size: cover;
+background-position: center;
+    background-attachment:fixed;
+    color:var(--ink);
+    font-family:'Space Grotesk', sans-serif;
+    min-height:100vh;
+    padding:48px 24px 90px;
+    overflow-x:hidden;
+  }
+
+  .wrap{max-width:920px;margin:0 auto; position:relative;}
+
+  body::before{
+
+    content:'';
+    position:fixed;
+    inset:-20px;
+    background:url('bg2.jpg');
+    background-size:cover;
+    background-position:center;
+    filter:blur(3px);
+    z-index:-2;
+  }
+
+  /* floating decorative blobs */
+  .blob{
+    position:fixed;
+    border-radius:50%;
+    filter:blur(60px);
+    opacity:0.5;
+    z-index:-1;
+    animation:float 14s ease-in-out infinite;
+  }
+  .blob1{width:280px; height:280px; background:var(--yellow); top:-80px; left:-100px; animation-delay:0s;}
+  .blob2{width:320px; height:320px; background:var(--purple); top:20%; right:-140px; animation-delay:3s;}
+  .blob3{width:240px; height:240px; background:var(--mint); bottom:-60px; left:20%; animation-delay:6s;}
+  @keyframes float{
+    0%, 100%{transform:translate(0,0) scale(1);}
+    50%{transform:translate(20px,-25px) scale(1.06);}
+  }
+
+  header{
+  margin-bottom:36px;
+  position:relative;
+  background:rgba(255,255,255,0.55);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  border-radius:28px;
+  padding:32px 36px;
+  border:1px solid rgba(255,255,255,0.6);
+}
+  .eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-family:'Space Mono', monospace;
+    font-size:12.5px;
+    font-weight:700;
+    letter-spacing:0.04em;
+    color:var(--pink-deep);
+    background:#fff;
+    border:2px solid var(--pink);
+    padding:6px 14px;
+    border-radius:999px;
+    margin-bottom:18px;
+  }
+  .eyebrow .dot{
+    width:7px;height:7px;border-radius:50%;
+    background:var(--mint);
+    box-shadow:0 0 0 3px rgba(61,220,151,0.25);
+    animation:pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{opacity:1;} 50%{opacity:0.4;}
+  }
+  h1{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:800;
+    font-size:clamp(38px, 7vw, 64px);
+    line-height:1.0;
+    color:var(--ink);
+    letter-spacing:-0.01em;
+  }
+  h1 .accent{
+    background:linear-gradient(90deg, var(--pink), var(--purple));
+    -webkit-background-clip:text;
+    background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+  .subhead{
+    font-size:16px;
+    color:var(--ink-soft);
+    margin-top:14px;
+    max-width:540px;
+    line-height:1.55;
+  }
+
+  .intake{
+    background:var(--card);
+    border-radius:28px;
+    padding:34px 36px;
+    margin-bottom:36px;
+    box-shadow:0 18px 40px -18px rgba(123,60,120,0.25);
+    border:2px solid var(--line);
+  }
+  .q-block{margin-bottom:28px;}
+  .q-block:last-of-type{margin-bottom:0;}
+  .q-label{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:16px;
+    color:var(--ink);
+    margin-bottom:13px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .q-label .emoji{font-size:19px;}
+  .q-label .hint{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:400;
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+
+  .pills{display:flex; flex-wrap:wrap; gap:10px;}
+  .pill{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:14.5px;
+    font-weight:500;
+    padding:11px 18px;
+    border:2px solid var(--line);
+    background:#fdfaff;
+    color:var(--ink-soft);
+    border-radius:999px;
+    cursor:pointer;
+    transition:all 0.15s ease;
+  }
+  .pill:hover{border-color:var(--purple); color:var(--ink); transform:translateY(-1px);}
+  .pill.active{
+    background:linear-gradient(90deg, var(--pink), var(--purple));
+    border-color:transparent;
+    color:#fff;
+    box-shadow:0 6px 16px -4px rgba(232,62,115,0.5);
+  }
+
+  .craving-input{
+    width:100%;
+    background:#fdfaff;
+    border:2px solid var(--line);
+    border-radius:16px;
+    color:var(--ink);
+    font-family:'Space Grotesk', sans-serif;
+    font-size:15px;
+    padding:13px 16px;
+    outline:none;
+    transition:border-color 0.15s;
+  }
+  .craving-input:focus{border-color:var(--purple);}
+  .craving-input::placeholder{color:#b6adc9;}
+
+  .submit-row{
+    margin-top:32px;
+    display:flex;
+    align-items:center;
+    gap:16px;
+  }
+  #submitBtn{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:17px;
+    background:linear-gradient(90deg, var(--pink), var(--purple));
+    color:#fff;
+    border:none;
+    padding:15px 32px;
+    border-radius:999px;
+    cursor:pointer;
+    box-shadow:0 10px 24px -8px rgba(232,62,115,0.55);
+    transition:transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  #submitBtn:hover{transform:translateY(-2px); box-shadow:0 14px 28px -8px rgba(232,62,115,0.6);}
+  #submitBtn:active{transform:translateY(0px) scale(0.98);}
+  #submitBtn:disabled{background:#d9d2e8; box-shadow:none; cursor:not-allowed;}
+  .status-text{
+    font-family:'Space Mono', monospace;
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+
+  #resultsHeading{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:22px;
+    margin-bottom:18px;
+    display:none;
+  }
+  #results{display:flex; flex-direction:column; gap:18px; scroll-margin-top:30px;}
+  .intro-line{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:600;
+    font-size:18px;
+    color:var(--ink);
+    margin-bottom:2px;
+    line-height:1.4;
+  }
+
+  .case{
+    background:var(--card);
+    border-radius:24px;
+    padding:20px;
+    border:2px solid var(--line);
+    box-shadow:0 14px 30px -18px rgba(123,60,120,0.22);
+    position:relative;
+    animation:pop 0.45s cubic-bezier(.2,.8,.3,1.2) backwards;
+    display:flex;
+    gap:22px;
+    transition:transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .case:hover{
+    transform:translateY(-3px);
+    box-shadow:0 20px 36px -16px rgba(123,60,120,0.3);
+  }
+  @keyframes pop{
+    from{opacity:0; transform:translateY(14px) scale(0.97);}
+    to{opacity:1; transform:translateY(0) scale(1);}
+  }
+
+  .poster{
+    flex-shrink:0;
+    width:120px;
+    height:168px;
+    border-radius:16px;
+    background:linear-gradient(135deg, #f1ecff, #ffe8f2);
+    overflow:hidden;
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .poster img{
+    width:100%; height:100%;
+    object-fit:cover;
+    display:block;
+    opacity:0;
+    transition:opacity 0.3s ease;
+  }
+  .poster img.loaded{opacity:1;}
+  .poster .skeleton{
+    position:absolute; inset:0;
+    background:linear-gradient(100deg, #f1ecff 30%, #fdf9ff 50%, #f1ecff 70%);
+    background-size:200% 100%;
+    animation:shimmer 1.4s ease-in-out infinite;
+  }
+  @keyframes shimmer{
+    0%{background-position:200% 0;}
+    100%{background-position:-200% 0;}
+  }
+  .poster .fallback{
+    font-size:34px;
+  }
+
+  .case-body{flex:1; min-width:0;}
+  .case-num{
+    display:inline-block;
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    font-weight:700;
+    color:#fff;
+    background:var(--mint);
+    padding:4px 10px;
+    border-radius:999px;
+    margin-bottom:10px;
+  }
+  .case-title{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:21px;
+    margin-bottom:9px;
+    color:var(--ink);
+  }
+  .case-desc{
+    font-size:14.5px;
+    line-height:1.58;
+    color:var(--ink-soft);
+    margin-bottom:13px;
+  }
+  .tags{display:flex; flex-wrap:wrap; gap:8px;}
+  .tag{
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    font-weight:700;
+    color:var(--purple);
+    background:#f1ecff;
+    padding:5px 12px;
+    border-radius:999px;
+  }
+
+  .outro-line{
+    font-size:14.5px;
+    color:var(--ink-soft);
+    margin-top:2px;
+    padding:18px 22px;
+    background:#fff9ef;
+    border-radius:18px;
+    border:2px dashed #ffd98a;
+    line-height:1.6;
+  }
+
+  .error-state{
+    font-family:'Space Mono', monospace;
+    font-size:13px;
+    color:var(--pink-deep);
+    background:#fff0f4;
+    border:2px solid var(--pink);
+    border-radius:18px;
+    padding:22px;
+    text-align:center;
+  }
+
+  @media (max-width:560px){
+    .case{flex-direction:column;}
+    .poster{width:100%; height:200px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .case{animation:none;}
+    .blob{animation:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+<div class="blob blob3"></div>
+
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow"><span class="dot"></span>agent's online & ready to vibe</div>
+    <h1>find your <span class="accent">anime match</span></h1>
+    <p class="subhead">Quick vibe check, then the agent digs up shows that actually fit the mood you're in right now — not just what's trending.</p>
+  </header>
+
+  <div class="intake">
+    <div class="q-block">
+      <span class="q-label"><span class="emoji">🎭</span>Current vibe</span>
+      <div class="pills" data-group="vibe">
+        <button class="pill" data-value="dark and morally grey">Dark & morally grey</button>
+        <button class="pill" data-value="emotional and gut-wrenching">Emotional gut-punch</button>
+        <button class="pill" data-value="tense psychological thriller">Psychological tension</button>
+        <button class="pill" data-value="epic and high-stakes">Epic / high stakes</button>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <span class="q-label"><span class="emoji">💭</span>Mood right now</span>
+      <div class="pills" data-group="mood">
+        <button class="pill" data-value="want to think deeply">Want to think</button>
+        <button class="pill" data-value="want to feel something">Want to feel something</button>
+        <button class="pill" data-value="want a rush of adrenaline">Want a rush</button>
+        <button class="pill" data-value="want to be unsettled">Want to be unsettled</button>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <span class="q-label"><span class="emoji">🎬</span>Favourite genre lane</span>
+      <div class="pills" data-group="genre">
+        <button class="pill" data-value="psychological thriller">Psychological thriller</button>
+        <button class="pill" data-value="shonen action">Shonen action</button>
+        <button class="pill" data-value="dystopian sci-fi">Dystopian sci-fi</button>
+        <button class="pill" data-value="dark fantasy">Dark fantasy</button>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <span class="q-label"><span class="emoji">🔥</span>What are you craving? <span class="hint">(optional, be specific)</span></span>
+      <input class="craving-input" id="cravingInput" type="text" placeholder="e.g. 'a villain I end up rooting for' or 'something like Monster'">
+    </div>
+
+    <div class="submit-row">
+      <button id="submitBtn">Find My Match ✨</button>
+      <span class="status-text" id="statusText"></span>
+    </div>
+  </div>
+
+  <h2 id="resultsHeading">Your matches 🎯</h2>
+  <div id="results"></div>
+
+</div>
+
+<script>
+  const BASE_URL = "https://pristine-backboard-dash.ngrok-free.dev";
+
+  const groups = {};
+  document.querySelectorAll('.pills').forEach(group => {
+    const key = group.dataset.group;
+    groups[key] = null;
+    group.querySelectorAll('.pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        group.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        groups[key] = pill.dataset.value;
+      });
+    });
+  });
+
+  const submitBtn = document.getElementById('submitBtn');
+  const statusText = document.getElementById('statusText');
+  const resultsEl = document.getElementById('results');
+  const resultsHeading = document.getElementById('resultsHeading');
+  const cravingInput = document.getElementById('cravingInput');
+
+  submitBtn.addEventListener('click', async () => {
+    const parts = [];
+    if (groups.vibe) parts.push(groups.vibe);
+    if (groups.mood) parts.push(groups.mood);
+    if (groups.genre) parts.push(groups.genre + " genre");
+    if (cravingInput.value.trim()) parts.push("specifically craving: " + cravingInput.value.trim());
+
+    if (parts.length === 0) {
+      statusText.textContent = "Pick at least one answer above first 👆";
+      statusText.style.color = "var(--pink-deep)";
+      return;
+    }
+
+    const mood = parts.join(", ");
+    await fetchRecommendations(mood);
+  });
+
+  async function fetchRecommendations(mood) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Finding your vibe...";
+    statusText.style.color = "var(--ink-soft)";
+    statusText.textContent = "Talking to the agent...";
+    resultsEl.innerHTML = "";
+    resultsHeading.style.display = "none";
+
+    try {
+      const url = `${BASE_URL}/recommend?mood=${encodeURIComponent(mood)}`;
+      const response = await fetch(url, {
+        headers: { "ngrok-skip-browser-warning": "true" }
+      });
+
+      if (!response.ok) throw new Error(`Server responded with ${response.status}`);
+
+      const data = await response.json();
+      await renderResults(data.recommendations);
+      statusText.textContent = "";
+    } catch (err) {
+      resultsEl.innerHTML = `<div class="error-state">Connection failed — ${err.message}<br>Check that your Colab backend cell is still running and the ngrok URL is correct.</div>`;
+      statusText.textContent = "";
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Find My Match ✨";
+    }
+  }
+
+  // Looks up a poster image for a given anime title using Jikan (free, no API key, wraps MyAnimeList)
+ // Looks up a poster image for a given anime title using AniList's public GraphQL API (free, no key)
+async function fetchPoster(title) {
+  try {
+    const res = await fetch("https://graphql.anilist.co", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        query: `query ($search: String) { Media(search: $search, type: ANIME) { coverImage { large } } }`,
+        variables: { search: title }
+      })
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    return json.data?.Media?.coverImage?.large || null;
+  } catch {
+    return null;
+  }
+}
+
+  async function renderResults(rawText) {
+    const bulletRegex = /(?:\*|\d+\.)\s*\*\*(.+?)\*\*\s*-\s*(.+?)(?=(?:\*|\d+\.)\s*\*\*|Get ready|$)/gs;
+    const matches = [...rawText.matchAll(bulletRegex)];
+
+    if (matches.length === 0) {
+      resultsEl.innerHTML = `<div class="case"><div class="case-body"><div class="case-desc">${escapeHtml(rawText)}</div></div></div>`;
+      resultsHeading.style.display = "block";
+      resultsEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+
+    const firstBulletIndex = rawText.indexOf(matches[0][0]);
+    const intro = rawText.slice(0, firstBulletIndex).trim();
+    const lastMatch = matches[matches.length - 1];
+    const afterLastBullet = rawText.indexOf(lastMatch[0]) + lastMatch[0].length;
+    const outro = rawText.slice(afterLastBullet).trim();
+
+    const parsed = matches.map(m => {
+      const title = m[1].trim();
+      let desc = m[2].trim();
+      let tags = [];
+      const vibeMatch = desc.match(/\(?vibe:\s*((?:"[^"]+"\s*,?\s*)+)\)?/i);
+      if (vibeMatch) {
+        tags = [...vibeMatch[1].matchAll(/"([^"]+)"/g)].map(t => t[1]);
+        desc = desc.replace(vibeMatch[0], '').trim();
+      }
+      desc = desc.replace(/\s+$/, '').replace(/[.,]$/, '');
+      return { title, desc, tags };
+    });
+
+    // First paint: cards with skeleton loaders in place of posters, so the page feels instant
+    let html = "";
+    if (intro) html += `<div class="intro-line">${escapeHtml(intro)}</div>`;
+
+    parsed.forEach((p, i) => {
+      html += `
+        <div class="case" style="animation-delay:${i * 0.07}s">
+          <div class="poster" id="poster-${i}"><div class="skeleton"></div></div>
+          <div class="case-body">
+            <div class="case-num">MATCH #${String(i + 1).padStart(2, '0')}</div>
+            <div class="case-title">${escapeHtml(p.title)}</div>
+            <div class="case-desc">${escapeHtml(p.desc)}</div>
+            <div class="tags">${p.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}</div>
+          </div>
+        </div>
+      `;
+    });
+
+    if (outro) html += `<div class="outro-line">${escapeHtml(outro)}</div>`;
+
+    resultsEl.innerHTML = html;
+    resultsHeading.style.display = "block";
+    resultsEl.scrollIntoView({ behavior: "smooth", block: "start" });
+
+    // Second pass: fetch real posters in the background and drop them in as they arrive.
+    // Sequential with a small delay so we don't hammer Jikan's free-tier rate limit.
+    for (let i = 0; i < parsed.length; i++) {
+      const posterEl = document.getElementById(`poster-${i}`);
+      const imgUrl = await fetchPoster(parsed[i].title);
+      if (imgUrl && posterEl) {
+        posterEl.innerHTML = `<img src="${imgUrl}" alt="${escapeHtml(parsed[i].title)} poster">`;
+        const img = posterEl.querySelector('img');
+        img.onload = () => img.classList.add('loaded');
+      } else if (posterEl) {
+        posterEl.innerHTML = `<span class="fallback">🎬</span>`;
+      }
+      await new Promise(r => setTimeout(r, 350));
+    }
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+</script>
+</body>
+</html>
